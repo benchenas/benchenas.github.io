@@ -1,11 +1,284 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>我的个人主页</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BenchENAS — A benchmarking platform for evolutionary neural architecture search.">
+  <meta name="theme-color" content="#0b1020">
+  <title>BenchENAS | Benchmarking Platform for ENAS</title>
+  <style>
+    :root {
+      --bg: #080d19;
+      --surface: #101a2d;
+      --surface-2: #142139;
+      --text: #edf3ff;
+      --muted: #a8b5ca;
+      --line: rgba(180, 199, 230, .15);
+      --blue: #72a7ff;
+      --cyan: #65d5e8;
+      --purple: #ad9bff;
+      --max: 1160px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+    body {
+      margin: 0; color: var(--text); background:
+        radial-gradient(ellipse at 80% 0%, rgba(64, 104, 190, .18), transparent 38%),
+        radial-gradient(ellipse at 0% 35%, rgba(76, 181, 201, .08), transparent 30%),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.7;
+    }
+    a { color: inherit; }
+    .container { width: min(var(--max), calc(100% - 44px)); margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; backdrop-filter: blur(16px);
+      background: rgba(8, 13, 25, .82); border-bottom: 1px solid var(--line);
+    }
+    .nav { min-height: 70px; display: flex; align-items: center; justify-content: space-between; gap: 22px; }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-weight: 750; letter-spacing: .02em; }
+    .brand-mark {
+      width: 35px; height: 35px; border-radius: 11px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #6ca7ff, #7c79e8); color: #07101f; font-weight: 900;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 22px; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .9rem; }
+    .nav-links a:hover { color: white; }
+    .hero { padding: 104px 0 86px; overflow: hidden; }
+    .eyebrow { color: var(--cyan); text-transform: uppercase; letter-spacing: .17em; font-size: .76rem; font-weight: 750; }
+    h1 { font-size: clamp(2.7rem, 7vw, 5.6rem); line-height: 1.04; letter-spacing: -.055em; margin: 18px 0; max-width: 900px; }
+    .gradient-text { background: linear-gradient(90deg, #8fc2ff, #75e0e6 55%, #b7a6ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .hero-copy { max-width: 720px; color: var(--muted); font-size: 1.12rem; }
+    .hero-copy .cn { color: #e1eaff; display: block; margin-top: 9px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 13px; margin-top: 30px; }
+    .button { padding: 11px 18px; border-radius: 10px; text-decoration: none; font-weight: 700; border: 1px solid var(--line); }
+    .button.primary { color: #07101f; background: linear-gradient(100deg, #8fc2ff, #70dbe5); border: 0; }
+    .button.secondary { color: var(--text); background: rgba(255,255,255,.03); }
+    .hero-art {
+      margin-top: 62px; border: 1px solid var(--line); border-radius: 22px; padding: 26px;
+      background: linear-gradient(135deg, rgba(21, 38, 66, .9), rgba(13, 22, 39, .8));
+      position: relative; overflow: hidden;
+    }
+    .hero-art:after { content: ""; position: absolute; width: 320px; height: 320px; border-radius: 50%; right: -90px; top: -180px; background: rgba(105, 157, 255, .14); filter: blur(4px); }
+    .network { display: flex; align-items: center; justify-content: space-around; gap: 14px; position: relative; z-index: 1; flex-wrap: wrap; }
+    .node { min-width: 115px; text-align: center; padding: 16px 13px; border: 1px solid rgba(137, 183, 255, .3); background: rgba(75, 117, 185, .12); border-radius: 13px; }
+    .node strong { display: block; font-size: .92rem; }
+    .node span { display: block; color: var(--muted); font-size: .76rem; margin-top: 4px; }
+    .arrow { color: var(--cyan); font-size: 1.5rem; }
+    section { padding: 78px 0; border-top: 1px solid var(--line); }
+    .section-kicker { color: var(--cyan); text-transform: uppercase; letter-spacing: .15em; font-size: .73rem; font-weight: 800; }
+    h2 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; letter-spacing: -.035em; margin: 10px 0 12px; }
+    .lead { max-width: 790px; color: var(--muted); font-size: 1.04rem; margin: 0 0 30px; }
+    .lead .cn { display: block; color: #dce6f8; margin-top: 9px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 17px; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card { background: linear-gradient(145deg, rgba(20, 33, 57, .88), rgba(14, 24, 42, .88)); border: 1px solid var(--line); border-radius: 16px; padding: 23px; }
+    .card .number { color: var(--cyan); font-size: .78rem; font-weight: 800; letter-spacing: .1em; }
+    h3 { font-size: 1.12rem; margin: 8px 0; }
+    .card p { margin: 7px 0 0; color: var(--muted); font-size: .94rem; }
+    .card p.cn { color: #dce6f8; margin-top: 10px; }
+    .module-flow { display: grid; gap: 13px; max-width: 850px; margin: 30px auto 0; }
+    .module { padding: 18px 20px; border: 1px solid rgba(114,167,255,.28); background: rgba(24, 42, 70, .68); border-radius: 13px; text-align: center; }
+    .module strong { display: block; }
+    .module small { color: var(--muted); }
+    .module-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .module-arrow { text-align: center; color: var(--cyan); font-size: 1.4rem; line-height: 1; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 19px; }
+    .pill { color: #cbdcff; border: 1px solid rgba(126, 167, 235, .25); background: rgba(91, 131, 196, .1); padding: 6px 11px; border-radius: 999px; font-size: .8rem; }
+    .highlight { border-left: 3px solid var(--cyan); padding: 3px 0 3px 18px; margin: 25px 0; color: #e4edfc; font-size: 1.05rem; }
+    .paper-box { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    .paper-box p { color: var(--muted); margin: 6px 0 0; }
+    .paper-link { color: #08111f; background: linear-gradient(100deg, #8fc2ff, #70dbe5); text-decoration: none; font-weight: 800; padding: 11px 16px; border-radius: 10px; white-space: nowrap; }
+    footer { padding: 35px 0 48px; color: var(--muted); font-size: .86rem; }
+    .footer-inner { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 15px; border-top: 1px solid var(--line); padding-top: 24px; }
+    @media (max-width: 760px) {
+      .nav { align-items: flex-start; padding: 14px 0; flex-direction: column; }
+      .nav-links { gap: 13px; }
+      .hero { padding: 72px 0 58px; }
+      .grid, .grid.three { grid-template-columns: 1fr; }
+      .module-pair { grid-template-columns: 1fr; }
+      .arrow { transform: rotate(90deg); }
+      section { padding: 58px 0; }
+      .container { width: min(100% - 30px, var(--max)); }
+    }
+  </style>
 </head>
 <body>
-  <h1>你好，这是我的 GitHub Pages 网站</h1>
+  <header class="topbar">
+    <div class="container nav">
+      <a class="brand" href="#home"><span class="brand-mark">B</span><span>BenchENAS</span></a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#about">About</a><a href="#challenge">Motivation</a><a href="#framework">Framework</a>
+        <a href="#efficiency">Key Ideas</a><a href="#experiments">Experiments</a><a href="#paper">Paper</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="home" style="border-top:0">
+      <div class="container">
+        <div class="eyebrow">Evolutionary Neural Architecture Search</div>
+        <h1><span class="gradient-text">Making ENAS</span><br>More Fair &amp; Efficient.</h1>
+        <p class="hero-copy">
+          A benchmarking platform for evaluating and comparing evolutionary neural architecture search algorithms.
+          <span class="cn">一个面向进化神经网络架构搜索的基准测试平台，让算法评估更高效，让实验比较更公平。</span>
+        </p>
+        <div class="hero-actions">
+          <a class="button primary" href="#about">Explore the Platform ↓</a>
+          <a class="button secondary" href="https://doi.org/10.1109/TEVC.2022.3147526" target="_blank" rel="noopener">Read the Paper ↗</a>
+        </div>
+        <div class="hero-art" aria-label="BenchENAS workflow illustration">
+          <div class="network">
+            <div class="node"><strong>ENAS Algorithms</strong><span>Search</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><strong>Runner</strong><span>Orchestration</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><strong>Evaluator</strong><span>Fitness evaluation</span></div>
+            <div class="arrow">→</div>
+            <div class="node"><strong>Comparer</strong><span>Benchmark</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <div class="container">
+        <div class="section-kicker">01 / Overview</div>
+        <h2>What is BenchENAS?</h2>
+        <p class="lead">
+          BenchENAS (Benchmarking Platform for Evolutionary Neural Architecture Search) is a unified, configurable platform for conducting experiments on evolutionary NAS algorithms.
+          <span class="cn">BenchENAS 是一个面向进化神经网络架构搜索（ENAS）的统一实验平台。它整合多种进化搜索算法，使研究人员能够在可配置的环境中运行、评估和比较不同方法。</span>
+        </p>
+        <div class="grid three">
+          <article class="card"><div class="number">01</div><h3>Discover architectures</h3><p>NAS automates the search for high-performing neural network architectures.</p><p class="cn">神经网络架构搜索旨在自动发现性能优异的网络结构。</p></article>
+          <article class="card"><div class="number">02</div><h3>Use evolutionary search</h3><p>ENAS explores architecture spaces using evolutionary computation, such as genetic algorithms and other population-based methods.</p><p class="cn">ENAS 利用遗传算法等进化计算方法，在架构空间中持续探索。</p></article>
+          <article class="card"><div class="number">03</div><h3>Compare consistently</h3><p>BenchENAS brings algorithms into a common experimental framework for more meaningful comparisons.</p><p class="cn">BenchENAS 将不同算法纳入统一实验框架，让比较更有依据。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="challenge">
+      <div class="container">
+        <div class="section-kicker">02 / Motivation</div>
+        <h2>Why BenchENAS?</h2>
+        <p class="lead">Two persistent challenges make ENAS research difficult to evaluate and reproduce.<span class="cn">ENAS 研究面临两个突出挑战：实验比较不够公平，以及候选架构评估成本高昂。</span></p>
+        <div class="grid">
+          <article class="card"><div class="number">CHALLENGE 01</div><h3>Unfair Comparison</h3><p>Studies may differ in datasets, preprocessing, optimizers, learning rates, training schedules, and GPU hardware. These factors can influence results and make cross-paper rankings difficult to interpret.</p><p class="cn">不同研究可能采用不同的数据集、预处理方式、优化器、学习率、训练策略和 GPU 硬件。这些差异会影响实验结果，使跨论文比较变得困难。</p></article>
+          <article class="card"><div class="number">CHALLENGE 02</div><h3>Expensive Evaluation</h3><p>Evolutionary search evaluates many candidate networks. Training each candidate to measure its fitness can consume substantial time and computing resources.</p><p class="cn">进化搜索需要评估大量候选网络，而训练每个网络以获得适应度往往需要消耗大量时间和计算资源。</p></article>
+        </div>
+        <div class="highlight">BenchENAS responds with a standardized experimental setup and an evaluation mechanism designed around the characteristics of evolutionary populations.</div>
+      </div>
+    </section>
+
+    <section id="framework">
+      <div class="container">
+        <div class="section-kicker">03 / Architecture</div>
+        <h2>How does it work?</h2>
+        <p class="lead">A modular framework connects algorithm selection, experiment configuration, execution, and result comparison.<span class="cn">平台采用模块化设计，将算法选择、实验配置、搜索执行和结果比较连接起来。</span></p>
+        <div class="module-flow">
+          <div class="module"><strong>ENAS Algorithms</strong><small>Choose or integrate evolutionary search algorithms · 选择或接入进化搜索算法</small></div>
+          <div class="module-arrow">↓</div>
+          <div class="module-pair">
+            <div class="module"><strong>Data Settings</strong><small>Datasets &amp; preprocessing · 数据集与预处理</small></div>
+            <div class="module"><strong>Trainer Settings</strong><small>Training configurations · 训练参数配置</small></div>
+          </div>
+          <div class="module-arrow">↓</div>
+          <div class="module"><strong>Runner</strong><small>Runs the search process and coordinates architecture evaluation · 执行搜索并协调架构评估</small></div>
+          <div class="module-arrow">↓</div>
+          <div class="module"><strong>Comparer</strong><small>Compares accuracy, model size, FLOPs, and GPU Days · 比较准确率、模型规模、FLOPs 与 GPU Days</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="efficiency">
+      <div class="container">
+        <div class="section-kicker">04 / Key Ideas</div>
+        <h2>Making evaluation more efficient</h2>
+        <p class="lead">BenchENAS introduces two complementary strategies to reduce redundant work and make better use of multiple GPUs.<span class="cn">BenchENAS 针对进化算法的种群特性，设计了两种互补策略，以减少重复计算并提升多 GPU 资源利用率。</span></p>
+        <div class="grid">
+          <article class="card">
+            <div class="number">01 / REUSE</div><h3>Population Memory Strategy</h3>
+            <p>Previously evaluated architectures and their fitness values are stored in a cache. If an architecture appears again, its recorded fitness can be reused instead of running the evaluation again.</p>
+            <p class="cn">平台缓存已评估架构及其适应度。当相同架构再次出现时，直接复用历史结果，避免重复评估。</p>
+            <div class="pill-row"><span class="pill">Fitness Cache</span><span class="pill">Less Redundancy</span></div>
+          </article>
+          <article class="card">
+            <div class="number">02 / PARALLELIZE</div><h3>Parallel Strategy</h3>
+            <p>Candidate networks are assigned asynchronously to available GPUs, allowing multiple architectures to be evaluated at the same time.</p>
+            <p class="cn">平台将不同候选网络分配到可用 GPU 上并行评估，使多个架构能够同时训练，减少等待时间。</p>
+            <div class="pill-row"><span class="pill">Multi-GPU</span><span class="pill">Asynchronous Scheduling</span></div>
+          </article>
+        </div>
+        <div class="card" style="margin-top:17px">
+          <div class="number">ROBUSTNESS</div><h3>Downtime Recovery</h3>
+          <p>A log-based recovery mechanism saves population states and allows an interrupted run to resume from its latest saved state.</p>
+          <p class="cn">基于日志的恢复机制会保存种群状态，使意外中断的实验能够从最近保存的状态继续运行，减少资源浪费。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="experiments">
+      <div class="container">
+        <div class="section-kicker">05 / Experimental Validation</div>
+        <h2>Why standardized benchmarks matter</h2>
+        <p class="lead">The paper evaluates eight representative ENAS algorithms under a unified experimental setup, using CIFAR-10 as the primary image-classification benchmark.<span class="cn">论文在统一实验设置下，对八种具有代表性的 ENAS 算法进行了比较，并以 CIFAR-10 作为主要图像分类基准数据集。</span></p>
+        <div class="card">
+          <h3>Eight algorithms in the study</h3>
+          <div class="pill-row">
+            <span class="pill">LargeEvo</span><span class="pill">Genetic CNN</span><span class="pill">HierarchicalEvo</span><span class="pill">CGP-CNN</span><span class="pill">AE-CNN</span><span class="pill">NSGA-Net</span><span class="pill">RegularizedEvo</span><span class="pill">CNN-GA</span>
+          </div>
+          <div class="highlight">The performance rankings reported in the original papers differed from those obtained under the unified BenchENAS setting. This highlights how experimental conditions can influence algorithm comparisons.</div>
+          <p class="cn">实验发现，原始论文报告的算法性能排名与 BenchENAS 统一环境下得到的排名存在差异。这说明实验条件可能显著影响算法比较结果，也体现了统一基准测试的必要性。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="container">
+        <div class="section-kicker">06 / Extensibility</div>
+        <h2>Built for research workflows</h2>
+        <div class="grid three">
+          <article class="card"><h3>Modular Design</h3><p>Separate components make the platform easier to maintain and extend.</p><p class="cn">模块划分清晰，便于维护与扩展。</p></article>
+          <article class="card"><h3>Flexible Configuration</h3><p>Data and trainer settings can be configured across experiments.</p><p class="cn">支持灵活配置数据集与训练参数。</p></article>
+          <article class="card"><h3>Algorithm Integration</h3><p>Researchers can integrate their own evolutionary algorithms.</p><p class="cn">研究人员可以接入自定义进化搜索算法。</p></article>
+        </div>
+        <div class="card" style="margin-top:17px">
+          <h3>Limitations &amp; Future Directions</h3>
+          <p>The paper notes that the number of implemented algorithms is still limited, evaluation remains computationally expensive despite acceleration, and search spaces are not yet fully unified across algorithms.</p>
+          <p class="cn">论文也指出了平台的局限：已实现算法数量有限；加速机制尚不能完全消除计算开销；不同算法的搜索空间仍未完全统一。这些问题为后续改进留下了空间。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="conclusion">
+      <div class="container">
+        <div class="section-kicker">07 / Takeaway</div>
+        <h2>More than a search platform.</h2>
+        <p class="lead">BenchENAS provides a practical foundation for running evolutionary NAS experiments under more consistent conditions. By combining configurable experiments, population-aware evaluation, and multi-GPU execution, it supports more efficient research and more meaningful algorithm comparisons.<span class="cn">BenchENAS 不仅帮助研究人员开展进化神经网络架构搜索，也为不同算法提供了更一致的实验与评价基础。通过灵活配置、面向种群的评估机制和多 GPU 并行执行，它推动 ENAS 研究向更高效、更可比较的方向发展。</span></p>
+      </div>
+    </section>
+
+    <section id="paper">
+      <div class="container">
+        <div class="section-kicker">08 / Reference</div>
+        <h2>Explore the research</h2>
+        <div class="card paper-box">
+          <div>
+            <h3>BenchENAS: A Benchmarking Platform for Evolutionary Neural Architecture Search</h3>
+            <p>IEEE Transactions on Evolutionary Computation, 2022, Vol. 26, No. 6.</p>
+            <p>DOI: 10.1109/TEVC.2022.3147526</p>
+          </div>
+          <a class="paper-link" href="https://doi.org/10.1109/TEVC.2022.3147526" target="_blank" rel="noopener">Read Original Paper ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>BenchENAS · Research overview</span>
+      <span>Content summarized from the original paper (2022).</span>
+    </div>
+  </footer>
 </body>
 </html>
